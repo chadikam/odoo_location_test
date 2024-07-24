@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+
+    <record id="view_location_vehicle_tree" model="ir.ui.view">
+        <field name="name">location.vehicle.tree</field>
+        <field name="model">location.vehicle</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="serie"/>
+                <field name="constructeur_id" placeholder="Constructeur"/>
+                <field name="marque"/>
+                <field name="kilometrage"/>
+                <field name="assurance_date_fin" placeholder="Permis de conduire" widget="remaining_days" />
+                <field name="vignette_date_fin" placeholder="Description" widget="remaining_days"/>
+                <field name="visite_technique_date_fin" widget="remaining_days"/>
+                <field name="etat_actuelle"
+                       decoration-primary="etat_actuelle== 'sortie'"
+                       decoration-success="etat_actuelle== 'libre'"
+                       decoration-info="etat_actuelle == 'en_maintenance'"
+                       decoration-danger="etat_actuelle == 'en_panne'"
+                       decoration-warning="etat_actuelle == 'reserve'"
+                       widget="badge"/>
+            </tree>
+        </field>
+    </record>
+
+        <record id="view_location_vehicle_form" model="ir.ui.view">
+        <field name="name">location.vehicle.form</field>
+        <field name="model">location.vehicle</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="open_form_view1" type="object" string="Réserver voiture" class="btn-primary" attrs="{'invisible': [('etat_actuelle', '=', 'en_panne')]}"/>
+                    <button name="action_open_maintenance_form" type="object" string="Planifier une maintenance" class="oe_highlight" attrs="{'invisible': [('etat_actuelle', '=', 'en_panne')]}"/>
+                     <button name="set_vehicle_to_fault"
+                                type="object"
+                                string="Mettre en panne"
+                                class="oe_highlight"
+                                attrs="{'invisible': [('etat_actuelle', '=', 'en_panne')]}"/>
+                    <button name="set_vehicle_to_service" string="Mettre en service" type="object" class="btn-primary" attrs="{'invisible': [('etat_actuelle', '!=', 'en_panne')]}"/>
+                </header>
+                <sheet>
+                    <field name="image" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <h1>Fiche Véhicule</h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="serie" />
+                            <field name="constructeur_id" placeholder="Constructeur"/>
+                            <field name="marque"/>
+                            <span style="font-weight: 600; color: black;">Couleur:</span>
+                                <div class="o_address_format">
+                                    <div class="o_address_city_state">
+                                        <field name="couleur2" placeholder="Couleur" class="o_address_city"/>
+                                        <field name="couleur" widget="color_picker" class="o_address_city"/>
+                                    </div>
+                                </div>
+                            <field name="numero_de_chassis"/>
+                            <field name="etat_actuelle" placeholder="Sexe"/>
+                            <field name="montant_par_jour"/>
+                        </group>
+                        <group>
+                            <field name="kilometrage" placeholder="kilométrage" class="o_address_city"/>
+                            <field name="assurance_prix" widget="monetary"/>
+                            <field name="assurance_date_fin" placeholder="Permis de conduire" />
+                            <field name="vignette_prix" placeholder="Valable au" widget="monetary"/>
+                            <field name="vignette_date_fin" placeholder="Description"/>
+                            <field name="visite_technique_prix" placeholder="Type permis" widget="monetary"/>
+                            <field name="visite_technique_date_fin"/>
+                        </group>
+                    </group>
+
+                    <notebook>vehicle_contract_ids
+                        <page string="Historique réservation">
+                            <field name="vehicle_contract_ids"/>
+                            <div style="font-size: 15px; text-align: center; background-color: #113065; padding: 10px; display: inline-block; width: 200px; float: right; color: white; font-weight: bold;">
+                                Montant totale: <field name="total_montant" readonly="1" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </div>
+                        </page>
+                        <page string="Historique maintenance">
+                            <field name="vehicle_maintenance_ids"/>
+                            <div style="font-size: 15px; text-align: center; background-color: #113065; padding: 10px; display: inline-block; width: 200px; float: right; color: white; font-weight: bold;">
+                                Montant total: <field name="maintenance_montant" readonly="1" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+<!-- Kanban View for Location Vehicle -->
+    <record id="view_location_vehicle_kanban" model="ir.ui.view">
+        <field name="name">location.vehicle.kanban</field>
+        <field name="model">location.vehicle</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="constructeur_id" records_draggable="0">
+                <field name="image"/>
+                <field name="serie"/>
+                <field name="constructeur_id"/>
+                <field name="marque"/>
+                <field name="kilometrage"/>
+                <field name="etat_actuelle"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="o_kanban_image">
+                                <field name="image" widget="image" class="oe_kanban_avatar"/>
+                            </div>
+                            <div class="oe_kanban_details">
+                                <div><strong><field name="serie"/></strong></div>
+                                <div><field name="constructeur_id"/></div>
+                                <div><field name="marque"/></div>
+                                <div><field name="kilometrage"/> km</div>
+                                <div>
+                <field name="etat_actuelle"
+                       decoration-primary="etat_actuelle== 'sortie'"
+                       decoration-success="etat_actuelle== 'libre'"
+                       decoration-info="etat_actuelle == 'en_maintenance'"
+                       decoration-danger="etat_actuelle == 'en_panne'"
+                       decoration-warning="etat_actuelle == 'reserve'"
+                       widget="badge"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+<record id="view_vehicle_calendar" model="ir.ui.view">
+    <field name="name">location.vehicle.calendar</field>
+    <field name="model">location.vehicle</field>
+    <field name="arch" type="xml">
+        <calendar string="Vehicle Dates" date_start="date_event" date_stop="date_event" mode="month" color="serie">
+            <field name="date_event"/>
+            <field name="closest_date_name" string="Closest Date Name"/>
+            <field name="closest_date_prix" string="Price"/>
+        </calendar>
+    </field>
+</record>
+
+
+    <record id="action_vehicle_calendar" model="ir.actions.act_window">
+        <field name="name">Vehicle Dates</field>
+        <field name="res_model">location.vehicle</field>
+        <field name="view_mode">calendar</field>
+        <field name="view_id" ref="view_vehicle_calendar"/>
+    </record>
+
+
+
+    <record id="action_location_vehicle_tree" model="ir.actions.act_window">
+        <field name="name">Véhicules</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">location.vehicle</field>
+        <field name="view_mode">kanban,tree,form</field>
+    </record>
+</odoo>
+

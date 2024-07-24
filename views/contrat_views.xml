@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <!-- Tree View -->
+        <record id="view_contrat_tree" model="ir.ui.view">
+            <field name="name">location.contrat.tree</field>
+            <field name="model">location.contrat</field>
+            <field name="arch" type="xml">
+                <tree default_order='contract_status asc'>
+                    <field name="contract_serial"/>
+                    <field name="vehicule"/>
+                    <field name="client_id"/>
+                    <field name="date_debut"/>
+                    <field name="date_fin"/>
+                    <field name="nombre_jour"/>
+                    <field name="total_filtered_payments"/>
+                    <field name="total_bank_payments"/>
+                    <field name="montant_restant"/>
+                    <field name="montant_total"/>
+                    <field name="contract_status"
+                     decoration-success="contract_status== 'A'"
+                           decoration-info="contract_status =='B'"
+                       decoration-danger="contract_status == 'C'"
+                           widget="badge"
+                    />
+                </tree>
+            </field>
+        </record>
+
+        <!-- Form View -->
+<record id="view_contrat_form" model="ir.ui.view">
+    <field name="name">location.contrat.form</field>
+    <field name="model">location.contrat</field>
+    <field name="arch" type="xml">
+        <form>
+             <header>
+ <button name="action_prendre_voiture" type="object" string="Prendre voiture"
+                        class="btn-primary"
+                        attrs="{'invisible': [('vehicule_etat_actuelle', '!=', 'reserve')]}"/>
+
+                <!-- Rendre voiture button -->
+                <button name="action_rendre_voiture" type="object" string="Rendre voiture"
+                        class="btn-primary"
+                        attrs="{'invisible': [('vehicule_etat_actuelle', '!=', 'sortie')]}"/>
+
+                </header>
+            <sheet>
+                <div class="oe_title">
+                    <h1>
+                        <field name="contract_serial" readonly="1"/>
+                    </h1>
+                </div>
+
+                <group>
+                    <group>
+                        <field name="vehicule_etat_actuelle" invisible="1"/>
+                        <field name="contract_status" invisible="1"/>
+                        <field name="vehicule" placeholder="Véhicule"/>
+                        <field name="client_id" placeholder="Client"/>
+                        <field name="deuxieme_chauffeur" placeholder="Deuxième Chauffeur"/>
+                    </group>
+                    <group>
+                        <span style="font-weight: 600; color: black;">Date:</span>
+                        <div class="o_row">
+                            <div class="col-auto">
+                                <field name="date_debut" widget="daterange" string="from" class="o_address_city" options="{'related_end_date': 'date_fin'}"/>
+                            </div>
+                            <div class="col-auto">
+                                <field name="date_fin" widget="daterange" string="To" class="o_address_city" options="{'related_start_date': 'date_debut'}"/>
+                            </div>
+                        </div>
+                        <span style="font-weight: 600; color: black;">Prix/jour</span>
+                        <div class="o_address_format">
+                            <div class="o_address_city_state">
+                                <field name="nombre_jour" placeholder="Nombre de Jours" class="o_address_city"/>
+                                <field name="prix_par_jour" placeholder="Prix par jour" class="o_address_city"/>
+                            </div>
+                        </div>
+                    </group>
+                </group>
+                <notebook>
+                    <page string="Details payments">
+                        <field name="payment_ids"/>
+                        <div style="font-size: 15px; text-align: center; background-color: #770d52; padding: 10px; display: inline-block; width: 200px; float: right; color: white; font-weight: bold;">
+                            Montant totale:
+                            <field name="montant_total" readonly="1" widget="monetary" options="{'currency_field': 'currency_id'}" class="o_address_city"/>
+                            <button name="open_payment_details" type="object" string="Details payment" class="btn-primary"/>
+                        </div>
+                    </page>
+                </notebook>
+            </sheet>
+        </form>
+    </field>
+</record>
+
+
+
+        <!-- Calendar View -->
+        <record id="view_contrat_calendar" model="ir.ui.view">
+            <field name="name">location.contrat.calendar</field>
+            <field name="model">location.contrat</field>
+            <field name="arch" type="xml">
+                <calendar string="Contrats" date_start="date_debut" date_stop="date_fin" color="etat_cautionnement">
+                    <field name="contract_serial"/>
+                    <field name="vehicule"/>
+                    <field name="client_id"/>
+                    <field name="nombre_jour"/>
+                    <field name="prix_par_jour"/>
+                    <field name="montant_total"/>
+                    <field name="etat_cautionnement" color="state_color"/>
+                </calendar>
+            </field>
+        </record>
+
+        <!-- Add color for status in calendar -->
+        <record id="view_contrat_calendar_action" model="ir.actions.act_window">
+            <field name="name">Contrats Calendar</field>
+            <field name="res_model">location.contrat</field>
+            <field name="view_mode">calendar</field>
+            <field name="view_id" ref="view_contrat_calendar"/>
+            <field name="target">current</field>
+        </record>
+
+        <!-- Graph View -->
+        <record id="view_contrat_graph" model="ir.ui.view">
+            <field name="name">location.contrat.graph</field>
+            <field name="model">location.contrat</field>
+            <field name="arch" type="xml">
+                <graph string="Contrats" type="bar">
+                    <field name="client_id" type="row"/>
+                    <field name="nombre_jour" type="measure" sum="true"/>
+                    <field name="prix_par_jour" type="measure" sum="true"/>
+                    <field name="montant_total" type="measure" sum="true"/>
+                </graph>
+            </field>
+        </record>
+
+
+<record id="contract_timeline" model="ir.ui.view">
+    <field name="model">location.contrat</field>
+    <field name="type">timeline</field>
+    <field name="arch" type="xml">
+        <timeline
+            date_start="date_debut"
+            date_stop="date_fin"
+            default_group_by="vehicule"
+            event_open_popup="true"
+            mode="week"
+            colors="#2ecb71: contract_status == 'A'; #6495ED: contract_status == 'B' ; #ed7063: contract_status == 'C'"
+        >
+            <field name="client_id" />
+            <templates>
+                <t t-name="timeline-item">
+                    <div class="o_project_timeline_item">
+                        <!-- Remove or replace the t-foreach if user_ids is not necessary -->
+                        <!-- <t t-foreach="record.user_ids" t-as="user">
+                        </t> -->
+                        <span name="display_name">
+                            <t t-esc="record.display_name" />
+                        </span>
+                        <small
+                            name="planned_hours"
+                            class="text-info ml4"
+                            t-if="record.planned_hours"
+                        >
+                            <t t-esc="record.notes" />
+                        </small>
+                    </div>
+                </t>
+            </templates>
+        </timeline>
+    </field>
+</record>
+
+    <record id="action_timeline_contrat" model="ir.actions.act_window">
+        <field name="name">Timeline</field>
+        <field name="res_model">location.contrat</field>
+        <field name="view_mode">timeline</field>
+        <field name="view_id" ref="contract_timeline"/>
+    </record>
+
+
+
+        <!-- Action -->
+        <record id="action_location_contrat" model="ir.actions.act_window">
+            <field name="name">Contrats</field>
+            <field name="res_model">location.contrat</field>
+            <field name="view_mode">tree,form</field>
+            <field name="help" type="html">
+                <p class="oe_view_nocontent_create">
+                    Cliquez pour créer un nouveau contrat.
+                </p>
+            </field>
+        </record>
+    </data>
+</odoo>

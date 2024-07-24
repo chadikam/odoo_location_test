@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Tree View -->
+    <record id="view_vehicle_checklist_tree" model="ir.ui.view">
+        <field name="name">location.checklist.tree</field>
+        <field name="model">location.checklist</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="contrat_id" placeholder="Contrat"/>
+                <field name="tires_condition"/>
+                <field name="engine_condition"/>
+                <field name="interior_cleanliness"/>
+                <field name="exterior_cleanliness"/>
+                <field name="headlights_condition"/>
+                <field name="brake_condition"/>
+                <field name="oil_level"/>
+                <field name="windshield_condition"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_vehicle_checklist_form" model="ir.ui.view">
+        <field name="name">location.checklist.form</field>
+        <field name="model">location.checklist</field>
+        <field name="arch" type="xml">
+            <form string="Check-list de Véhicule">
+                <sheet>
+                   <div class="oe_title">
+                            <h1>État de la voiture avant réservation</h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="contrat_id" invisible="1"/>
+                                <field name="vehicle_status" invisible="1"/>
+                                <field name="tires_condition" attrs="{'readonly': [('vehicle_status', '=', 'libre')]}"/>
+                                <field name="engine_condition" attrs="{'readonly': [('vehicle_status', '=', 'libre')]}"/>
+                                <field name="interior_cleanliness" attrs="{'readonly': [('vehicle_status', '=', 'libre')]}"/>
+                                <field name="exterior_cleanliness" attrs="{'readonly': [('vehicle_status', '=', 'libre')]}"/>
+                            </group>
+                            <group>
+                                <field name="headlights_condition" attrs="{'readonly': [('vehicle_status', '=', 'libre')]}"/>
+                                <field name="brake_condition" attrs="{'readonly': [('vehicle_status', '=', 'libre')]}"/>
+                                <field name="oil_level" attrs="{'readonly': [('vehicle_status', '=', 'libre')]}"/>
+                                <field name="windshield_condition" attrs="{'readonly': [('vehicle_status', '=', 'libre')]}"/>
+                            </group>
+                        </group>
+                        <group colspan="4" col="4">
+                            <group>
+                                <field name="front_image" widget='image' options="{'size': [128, 128]}" attrs="{'readonly': [('vehicle_status', '=', 'libre')]}"/>
+                            </group>
+                            <group>
+                                <field name="rear_image" widget='image' options="{'size': [128, 128]}" attrs="{'readonly': [('vehicle_status', '=', 'libre')]}"/>
+                            </group>
+                            <group>
+                                <field name="left_image" widget='image' options="{'size': [128, 128]}" attrs="{'readonly': [('vehicle_status', '=', 'libre')]}"/>
+                            </group>
+                            <group>
+                                <field name="right_image" widget='image' options="{'size': [128, 128]}" attrs="{'readonly': [('vehicle_status', '=', 'libre')]}"/>
+                            </group>
+                        </group>
+
+                     <!-- Post-Reservation Checklist -->
+                         <div class="oe_title" attrs="{'invisible': [('vehicle_status', '=', 'sortie')]}">
+                            <h1>État de la voiture après réservation</h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="post_reservation_tires_condition" attrs="{'invisible': [('vehicle_status', '=', 'sortie')]}"/>
+                                <field name="post_reservation_engine_condition" attrs="{'invisible': [('vehicle_status', '=', 'sortie')]}"/>
+                                <field name="post_reservation_interior_cleanliness" attrs="{'invisible': [('vehicle_status', '=', 'sortie')]}"/>
+                                <field name="post_reservation_exterior_cleanliness" attrs="{'invisible': [('vehicle_status', '=', 'sortie')]}"/>
+                            </group>
+                            <group>
+                                <field name="post_reservation_headlights_condition" attrs="{'invisible': [('vehicle_status', '=', 'sortie')]}"/>
+                                <field name="post_reservation_brake_condition" attrs="{'invisible': [('vehicle_status', '=', 'sortie')]}"/>
+                                <field name="post_reservation_oil_level" attrs="{'invisible': [('vehicle_status', '=', 'sortie')]}"/>
+                                <field name="post_reservation_windshield_condition" attrs="{'invisible': [('vehicle_status', '=', 'sortie')]}"/>
+                            </group>
+                        </group>
+                        <group colspan="4" col="4">
+                            <group>
+                                <field name="post_reservation_front_image" widget='image' options="{'size': [128, 128]}" attrs="{'invisible': [('vehicle_status', '=', 'sortie')]}"/>
+                            </group>
+                            <group>
+                                <field name="post_reservation_rear_image" widget='image' options="{'size': [128, 128]}" attrs="{'invisible': [('vehicle_status', '=', 'sortie')]}"/>
+                            </group>
+                            <group>
+                                <field name="post_reservation_left_image" widget='image' options="{'size': [128, 128]}" attrs="{'invisible': [('vehicle_status', '=', 'sortie')]}"/>
+                            </group>
+                            <group>
+                                <field name="post_reservation_right_image" widget='image' options="{'size': [128, 128]}" attrs="{'invisible': [('vehicle_status', '=', 'sortie')]}"/>
+                            </group>
+                        </group>
+                    <group>
+                         <span style="font-weight: 600; color: black;">Cautionnement:</span>
+                            <div class="o_row">
+                                <div class="col-auto">
+                                    <field name="cautionnement" placeholder="Cautionnement" class="o_address_city" attrs="{'readonly': [('vehicle_status', '=', 'libre')]}"/>
+                                </div>
+                                <div class="col-auto">
+                                    <field name="etat_cautionnement" class="o_address_city" attrs="{'invisible': [('vehicle_status', '=', 'sortie')]}"/>
+                                </div>
+                            </div>
+                    </group>
+                 <div class="oe_title" attrs="{'invisible': [('etat_cautionnement', '!=', 'rendement_partielle')]}">
+                    <h2>Détails du Remboursement Partiel</h2>
+                </div>
+                <group>
+                    <field name="montant_non_rendu" attrs="{'invisible': [('etat_cautionnement', '!=', 'rendement_partielle')]}"/>
+                    <field name="montant_rendu" attrs="{'invisible': [('etat_cautionnement', '!=', 'rendement_partielle')]}"/>
+                    <field name="cause" attrs="{'invisible': [('etat_cautionnement', '!=', 'rendement_partielle')]}"/>
+                </group>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_vehicle_checklist" model="ir.actions.act_window">
+        <field name="name">Check-lists de Véhicule</field>
+        <field name="res_model">location.checklist</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- Menu Item -->
+</odoo>

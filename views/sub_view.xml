@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Root menu item -->
+    <menuitem
+        id="menu_location_root"
+        name="Location test"
+        sequence="4"
+        web_icon="location_test,static/description/car.png"/>
+
+    <menuitem
+        id="apt_contrat_timeline"
+        name="Calendrier"
+        parent="menu_location_root"
+        action="action_timeline_contrat"
+        sequence="5"/>
+
+    <!-- Sub-menu items under the root menu -->
+    <menuitem
+        id="apt_client_menu"
+        name="Clients"
+        parent="menu_location_root"
+        action="action_location_client_tree"
+        sequence="10"/>
+
+    <menuitem
+        id="menu_location_vehicle"
+        name="Véhicules"
+        parent="menu_location_root"
+        sequence="10"/>
+
+    <menuitem
+        id="menu_location_vehicle_by_constructor"
+        name="Maison"
+        parent="menu_location_vehicle"
+        action="action_location_vehicle_tree"
+        sequence="10"/>
+
+    <menuitem
+        id="menu_location_vehicle_by_state"
+        name="État Actuel"
+        parent="menu_location_vehicle"
+        action="action_location_vehicle_state_kanban"
+        sequence="11"/>
+
+    <menuitem
+        id="menu_location_vehicle_by_echeance"
+        name="Écheance"
+        parent="menu_location_vehicle"
+        action="action_vehicle_calendar"
+        sequence="12"/>
+
+    <menuitem
+            id="menu_location_contrat"
+            name="Contrats"
+            parent="menu_location_root"
+            sequence="12"/>
+    <menuitem
+            id="menu_location_checklist"
+            name="Checklist"
+            parent="menu_location_contrat"
+            action="action_vehicle_checklist"
+            sequence="12"/>
+    <menuitem
+            id="menu_location_contrat1"
+            name="Contrats"
+            parent="menu_location_contrat"
+            action="action_location_contrat"
+            sequence="11"/>
+
+    <menuitem
+            id="menu_encaissement_root"
+            name="Encaissement"
+            parent="menu_location_root"
+            sequence="13"/>
+
+    <menuitem
+            id="menu_encaissement_1"
+            name="Encaissement"
+            parent="menu_encaissement_root"
+            action="action_location_encaissement"
+            sequence="14"/>
+
+    <menuitem
+            id="menu_encaissement_2"
+            name="Echeance cheque"
+            parent="menu_encaissement_root"
+            action="action_encaissement_calendar"
+            sequence="15"/>
+
+
+    <!-- Maintenance Menu Item -->
+    <menuitem
+        id="menu_maintenance"
+        name="Maintenance"
+        parent="menu_location_root"
+        sequence="14"/>
+
+    <menuitem
+        id="menu_maintenance1"
+        name="Maintenance"
+        parent="menu_maintenance"
+        action="action_location_maintenance"
+        sequence="16"/>
+
+    <menuitem
+        id="menu_location_fournisseur"
+        name="fournisseur"
+        parent="menu_maintenance"
+        action="action_location_fournisseur"
+        sequence="15"
+    />
+
+</odoo>

@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <!-- Form View -->
+        <record id="view_encaissement_form" model="ir.ui.view">
+            <field name="name">encaissement.form</field>
+            <field name="model">encaissement</field>
+            <field name="arch" type="xml">
+                <form string="Fiche Encaissement">
+                    <header>
+                        <field name="status_cheque" widget="statusbar" statusbar_visible="en_attente,en_banque,paye"
+                           options="{'clickable':'1'}" attrs="{'invisible': [('type_encaissement', '!=', 'cheque')]}"/>
+                        <field name="montant_details_virement" widget="statusbar" statusbar_visible="en_attente,en_banque,paye"
+                           options="{'clickable':'1'}" attrs="{'invisible': [('type_encaissement', '!=', 'virement')]}"/>
+<button name="set_status_annulle" type="object" string="Annuler Encaissement" class="btn-danger"
+    attrs="{'invisible': ['|', ('type_encaissement', '!=', 'cheque'), ('status_cheque', 'in', ['paye', 'annulle'])]}"/>
+<button name="set_status_annulle1" type="object" string="Annuler Encaissement" class="btn-danger"
+    attrs="{'invisible': ['|', ('type_encaissement', '!=', 'virement'), '|', ('montant_details_virement', '=', 'paye'), ('montant_details_virement', '=', 'annulle')]}"/>
+                </header>
+<sheet>
+    <div class="oe_title">
+        <h1>Fiche Encaissement</h1>
+    </div>
+    <group>
+        <group>
+            <!-- Hidden fields -->
+            <field name="is_espece_selected" invisible="1"/>
+            <field name="is_cheque_selected" invisible="1"/>
+            <field name="is_virement_selected" invisible="1"/>
+
+<!-- Fields that should be readonly based on status_cheque or montant_details_virement -->
+<field name="contrat_id" placeholder="Contrat"
+       attrs="{'readonly': ['|', ('status_cheque', 'in', ['annulle', 'paye']), ('montant_details_virement', 'in', ['annulle', 'paye'])]}"/>
+<field name="montant_total1"/>
+<field name="type_encaissement"
+       attrs="{'readonly': ['|', ('status_cheque', 'in', ['annulle', 'paye']), ('montant_details_virement', 'in', ['annulle', 'paye'])]}"/>
+<field name="montant_cheque"
+       attrs="{'readonly': [('status_cheque', 'in', ['annulle', 'paye'])],
+               'invisible': [('is_cheque_selected', '=', False)]}"/>
+<field name="montant_espece"
+       attrs="{'readonly': ['|', ('status_cheque', 'in', ['annulle', 'paye']), ('montant_details_virement', 'in', ['annulle', 'paye'])],
+               'invisible': [('is_espece_selected', '=', False)]}"/>
+<field name="montant_virement"
+       attrs="{'readonly': [('montant_details_virement', 'in', ['annulle', 'paye'])],
+               'invisible': [('is_virement_selected', '=', False)]}"/>
+<field name="description"
+       attrs="{'readonly': ['|', ('status_cheque', 'in', ['annulle', 'paye']), ('montant_details_virement', 'in', ['annulle', 'paye'])]}"/>
+
+                    </group>
+                </group>
+               <notebook>
+                    <page string="Cheque Details" attrs="{'invisible': [('is_cheque_selected', '=', False)]}">
+                        <group>
+                            <!-- Cheque Details fields -->
+                            <field name="cheque_num" placeholder="Cheque Number"
+                                   attrs="{'readonly': [('status_cheque', 'in', ['annulle', 'paye'])]}"/>
+                            <field name="titulaire" placeholder="Titulaire"
+                                   attrs="{'readonly': [('status_cheque', 'in', ['annulle', 'paye'])]}"/>
+                            <field name="ccp" placeholder="CCP"
+                                   attrs="{'readonly': [('status_cheque', 'in', ['annulle', 'paye'])]}"/>
+                            <field name="banque" placeholder="Banque"
+                                   attrs="{'readonly': [('status_cheque', 'in', ['annulle', 'paye'])]}"/>
+                            <field name="echeance" placeholder="Echeance"
+                                   attrs="{'readonly': [('status_cheque', 'in', ['annulle', 'paye'])]}"/>
+                            <field name="has_changes" invisible="1"/>
+                        </group>
+                    </page>
+                </notebook>
+                <div style="font-size: 15px; text-align: center; background-color: #ffffff; display: inline-block; width: 110px; float: right; color: white; font-weight: bold;">
+                    <button name="save_and_close" string="Enregistrer" type="object" class="btn-primary"
+                            context="{ 'close_after_process': True }" attrs="{'invisible': [('has_changes', '=', False)]}"/>
+                </div>
+            </sheet>
+            <div class="oe_chatter">
+                <field name="message_follower_ids"/>
+                <field name="message_ids"/>
+            </div>
+        </form>
+    </field>
+</record>
+
+        <!-- Tree View -->
+ <record id="view_encaissement_tree" model="ir.ui.view">
+            <field name="name">encaissement.tree</field>
+            <field name="model">encaissement</field>
+            <field name="arch" type="xml">
+                <tree string="Encaissement" default_order='type_encaissement'>
+                    <field name="contrat_id"/>
+                    <field name="type_encaissement"
+                           decoration-primary="type_encaissement == 'cheque'"
+                           decoration-info="type_encaissement == 'espece'"
+                           decoration-danger="type_encaissement == 'virement'"
+                    />
+                    <field name="cheque_details" attrs="{'invisible': [('type_encaissement', '!=', 'cheque')]}"/>
+                    <field name="espece_details" attrs="{'invisible': [('type_encaissement', '!=', 'espece')]}"/>
+                    <field name="virement_details" attrs="{'invisible': [('type_encaissement', '!=', 'virement')]}"/>
+                     <field name="status_cheque"
+                           decoration-success="status_cheque == 'paye'"
+                           decoration-warning="status_cheque == 'en_banque'"
+                           decoration-danger="status_cheque == 'annulle'"
+                           widget="badge"
+                           attrs="{'invisible': [('type_encaissement', '!=', 'cheque')]}"/>
+
+                    <field name="montant_details_virement"
+                           decoration-success="montant_details_virement == 'paye'"
+                           decoration-warning="montant_details_virement == 'en_banque'"
+                           decoration-danger="montant_details_virement == 'annulle'"
+                           widget="badge"
+                           attrs="{'invisible': [('type_encaissement', '!=', 'virement')]}"/>
+                </tree>
+            </field>
+        </record>
+
+<record id="view_encaissement_search" model="ir.ui.view">
+    <field name="name">encaissement.search</field>
+    <field name="model">encaissement</field>
+    <field name="arch" type="xml">
+        <search string="Encaissement">
+            <separator/>
+            <filter string="En Attente" name="filter_en_attente" domain="[('status_cheque', '=', 'en_attente')]"/>
+            <filter string="En Banque" name="filter_en_banque" domain="[('status_cheque', '=', 'en_banque')]"/>
+            <filter string="Payé" name="filter_paye" domain="[('status_cheque', '=', 'paye')]"/>
+            <filter string="Annulé" name="filter_annule" domain="[('status_cheque', '=', 'annulle')]"/>
+        </search>
+    </field>
+</record>
+
+
+
+        <record id="view_encaissement_calendar" model="ir.ui.view">
+        <field name="name">encaissement.calendar</field>
+        <field name="model">encaissement</field>
+        <field name="arch" type="xml">
+            <calendar string="Encaissement Dates" date_start="echeance" mode="month" color="status_cheque">
+                    <field name="cheque_details"/>
+                     <field name="status_cheque"
+                           decoration-success="status_cheque == 'paye'"
+                           decoration-warning="status_cheque == 'en_banque'"
+                           decoration-danger="status_cheque == 'retour'"
+                           widget="badge"
+                         />
+                <field name="status_cheque" color="state_color"/>
+
+            </calendar>
+        </field>
+    </record>
+        <record id="action_encaissement_calendar" model="ir.actions.act_window">
+        <field name="name">Echeance cheque</field>
+        <field name="res_model">encaissement</field>
+        <field name="view_mode">calendar</field>
+        <field name="view_id" ref="view_encaissement_calendar"/>
+    </record>
+
+
+        <!-- Action -->
+        <record id="action_location_encaissement" model="ir.actions.act_window">
+            <field name="name">Encaissements</field>
+            <field name="res_model">encaissement</field>
+            <field name="view_mode">tree,form,search</field>
+            <field name="help" type="html">
+                <p class="oe_view_nocontent_create">
+                    Cliquez pour créer un nouvel encaissement.
+                </p>
+            </field>
+        </record>
+    </data>
+</odoo>

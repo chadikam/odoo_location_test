@@ -1,0 +1,108 @@
+<!-- location_fournisseur/views/location_fournisseur_views.xml -->
+<odoo>
+    <!-- Form View -->
+    <record id="view_location_fournisseur_form" model="ir.ui.view">
+        <field name="name">location.fournisseur.form</field>
+        <field name="model">location.fournisseur</field>
+        <field name="arch" type="xml">
+            <form string="Fournisseur">
+                <sheet>
+                    <field name="image" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <h1>Fiche fournisseur</h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="client_fournisseur"/>
+                            <field name="adresse"/>
+                            <field name="telephone" widget="phone"/>
+                            <field name="service_id" widget="many2many_tags"/>
+                                                              <field name="has_changes" invisible="1"/>
+
+                        </group>
+                    </group>
+                    <div style="font-size: 15px; text-align: center; background-color: #ffffff;  display: inline-block; width: 110px; float: right; color: white; font-weight: bold;">
+                <button name="save_and_close" string="Enregistrer" type="object" class="btn-primary"
+                        context="{ 'close_after_process': True }" attrs="{'invisible': [('has_changes', '=', False)]}"/>
+
+                </div>
+                    <notebook>
+                         <page string="Historique Maintenance">
+                            <field name="fournisseur_maintenance_ids"/>
+                        </page>
+                    </notebook>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tree View -->
+    <record id="view_location_fournisseur_tree" model="ir.ui.view">
+        <field name="name">location.fournisseur.tree</field>
+        <field name="model">location.fournisseur</field>
+        <field name="arch" type="xml">
+            <tree string="Fournisseurs">
+                <field name="client_fournisseur"/>
+                <field name="adresse"/>
+                <field name="telephone"/>
+                <field name="service_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_location_fournisseur_search" model="ir.ui.view">
+        <field name="name">location.fournisseur.search</field>
+        <field name="model">location.fournisseur</field>
+        <field name="arch" type="xml">
+            <search string="Fournisseurs">
+                <field name="client_fournisseur"/>
+                <field name="service_id"/>
+                <group string="Group By">
+                    <filter string="Service" name="group_by_service" context="{'group_by':'service_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+           <!-- Kanban View -->
+    <record id="view_location_fournisseur_kanban" model="ir.ui.view">
+        <field name="name">location.fournisseur.kanban</field>
+        <field name="model">location.fournisseur</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="service_id" records_draggable="0">
+                <field name="image"/>
+                <field name="client_fournisseur"/>
+                <field name="adresse"/>
+                <field name="telephone"/>
+                <field name="service_id"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="o_kanban_image">
+                                <field name="image" widget="image" class="oe_kanban_avatar"/>
+                            </div>
+                            <div class="oe_kanban_details">
+                                <div><strong><field name="client_fournisseur"/></strong></div>
+                                <div><field name="adresse"/></div>
+                                <div><field name="telephone"/></div>
+                                <div>
+                                    <field name="service_id" widget="many2many_tags"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_location_fournisseur" model="ir.actions.act_window">
+        <field name="name">Fournisseurs</field>
+        <field name="res_model">location.fournisseur</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="search_view_id" ref="view_location_fournisseur_search"/>
+    </record>
+</odoo>

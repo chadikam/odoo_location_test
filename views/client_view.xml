@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_location_client_tree" model="ir.ui.view">
+        <field name="name">location.client.tree</field>
+        <field name="model">location.client</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="client_name"/>
+                <field name="client_serial" readonly="1"/>
+                <field name="contact_number"/>
+                <field name="permis_de_conduire"/>
+                <field name="date_of_birth"/>
+                <field name="Type_permis"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_location_client_form" model="ir.ui.view">
+        <field name="name">location.client.form</field>
+        <field name="model">location.client</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="open_contract_form" type="object" string="Réserver voiture" class="btn-primary"/>
+
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                            <button name="send_msg" string="Whatsapp" type="object" class="oe_stat_button" icon="fa-whatsapp"/>
+                        <button name="open_contract_count" type="object" string="Voir contrats" class="btn-secondary" icon="fa-money"/>
+
+                    </div>
+                    <div class="oe_title">
+                        <h1>Fiche Client</h1>
+                    </div>
+                    <h1>
+                        <field name="client_serial" placeholder="Numéro CIN"/>
+                    </h1>
+
+                    <group>
+                        <group>
+                            <field name="passport" placeholder="Numéro Passport"/>
+                            <field name="client_prenom" placeholder="Prénom"/>
+                            <field name="client_nom" placeholder="Nom"/>
+                            <field name="client_name" readonly="1"/>
+                            <field name="contact_number" placeholder="Numéro de téléphone" widget="phone"/>
+                            <span style="font-weight: 600; color: black;">Address:</span>
+                            <div class="o_address_format">
+                                <div class="o_address_city_state">
+                                    <field name="city" placeholder="Ville" class="o_address_city"/>
+                                    <field name="state" class="o_address_state" placeholder="Gouvernorat"/>
+                                </div>
+                            </div>
+                            <field name="gender"/>
+                        </group>
+                        <group>
+                            <field name="mail" placeholder="mail" widget="email"/>
+                            <field name="date_of_birth2" placeholder="Date de naissance"/>
+                            <field name="age" placeholder="Âge" readonly="1"/>
+                            <field name="permis_de_conduire" placeholder="Permis de conduire"/>
+                            <field name="date_of_birth" placeholder="Valable au"/>
+                            <field name="Type_permis" placeholder="Type permis"/>
+                            <field name="description" placeholder="Description"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Historique réservation">
+                            <field name="client_contract_ids" placeholder="Etat du patient"/>
+                            <div style="font-size: 15px; text-align: center; background-color: #113065; padding: 10px; display: inline-block; width: 200px; float: right; color: white; font-weight: bold;">
+                                Montant total: <field name="total_montant" readonly="1" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </div>
+                        </page>
+                        <page string="Historique payment">
+                            <field name="payment_ids"/>
+                        </page>
+                        <page string="Details client">
+                            <group colspan="4" col="4">
+                            <group>
+                                <field name="front_image" widget='image' options="{'size': [128, 128]}"/>
+                            </group>
+                            <group>
+                                <field name="rear_image" widget='image' options="{'size': [128, 128]}"/>
+                            </group>
+                            <group>
+                                <field name="left_image" widget='image' options="{'size': [128, 128]}"/>
+                            </group>
+                            <group>
+                                <field name="right_image" widget='image' options="{'size': [128, 128]}"/>
+                            </group>
+                        </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_location_client_tree" model="ir.actions.act_window">
+        <field name="name">Clients</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">location.client</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_location_client_tree"/>
+    </record>
+</odoo>

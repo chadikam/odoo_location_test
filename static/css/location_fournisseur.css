@@ -1,0 +1,14 @@
+.oe_fournisseur_image_field {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+/* In your module's static/src/css/custom_styles.css */
+.o_form_bottom_right {
+    position: absolute;
+    bottom: 10px; /* Adjust as needed */
+    right: 10px; /* Adjust as needed */
+}
+
